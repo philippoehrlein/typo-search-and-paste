@@ -7,7 +7,7 @@
     class="k-typo-search-and-paste-dialog"
     role="dialog"
     aria-labelledby="typo-search-and-paste-dialog-title"
-    @cancel="emit('cancel')"
+    @cancel="handleClose"
   >
     <h2 id="typo-search-and-paste-dialog-title" class="sr-only">
       {{
@@ -40,8 +40,6 @@ import { ref } from "vue";
 import TSPResults from "./TSPResults.vue";
 import TSPSearch from "./TSPSearch.vue";
 
-const emit = defineEmits(["close"]);
-
 const panel = usePanel();
 
 const results = ref([]);
@@ -58,7 +56,7 @@ const handleLength = (newLength) => {
 };
 
 const handleClose = () => {
-  emit("cancel");
+  panel.dialog.close();
 };
 
 const handleFocusResults = () => {

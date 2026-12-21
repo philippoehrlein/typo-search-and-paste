@@ -1,17 +1,17 @@
 <template>
   <div v-if="queryLength > 2" class="tsp-results-container">
-    <div v-if="results.length > 0" class="tsp-results">
+    <div v-if="results.length > 0" class="tsp-results" @keydown.capture="handleKeydown">
       <k-button
         v-for="(result, index) in results"
         :key="result.value"
         :ref="(el) => setButtonRef(el, index)"
         class="tsp-results__result"
         :class="{ 'tsp-results__result--active': activeIndex === index }"
+        :data-index="index"
         tabindex="0"
         role="menuitem"
         :title="result.name"
         @click="copyToClipboard(result.value)"
-        @keydown.native="handleKeydown"
       >
         <span class="tsp-results__result-value">{{ result.value }}</span>
         <span class="tsp-results__result-name">{{ result.name }}</span>
@@ -64,25 +64,23 @@ const focusButton = (index) => {
 
 const handleKeydown = (event) => {
   const { key } = event;
-  
-  if (key === 'ArrowDown') {
-    event.preventDefault();
-    if (activeIndex.value < props.results.length - 1) {
-      activeIndex.value++;
-      focusButton(activeIndex.value);
-    }
-  } else if (key === 'ArrowUp') {
-    event.preventDefault();
-    if (activeIndex.value > 0) {
-      activeIndex.value--;
-      focusButton(activeIndex.value);
-    } else {
-      // Focus back to input
-      emit('focusinput');
-    }
-  } else if (key === 'Escape') {
-    event.preventDefault();
-    emit('close');
+  const button = event.target.closest(".tsp-results__result");
+  if (!button || !["ArrowDown", "ArrowUp", "Enter", "Escape"].includes(key)) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+  const index = Number(button.dataset.index);
+
+  if (key === "Enter") {
+    copyToClipboard(props.results[index].value);
+  } else if (key === "Escape") {
+    emit("close");
+  } else if (key === "ArrowUp" && index === 0) {
+    activeIndex.value = -1;
+    emit("focusinput");
+  } else {
+    activeIndex.value = Math.min(index + (key === "ArrowDown" ? 1 : -1), props.results.length - 1);
+    focusButton(activeIndex.value);
   }
 };
 

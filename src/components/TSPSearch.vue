@@ -1,5 +1,5 @@
 <template>
-  <div class="tsp-search">
+  <div class="tsp-search" @keydown.capture="handleKeydown">
     <k-search-input
       ref="searchInput"
       :placeholder="
@@ -23,7 +23,7 @@
 
 <script setup>
 import { usePanel } from "kirbyuse";
-import { onMounted, onUnmounted, ref } from "vue";
+import { ref } from "vue";
 
 const emit = defineEmits(["result", "length", "close", "focusresults"]);
 
@@ -76,33 +76,20 @@ const handleKeydown = (event) => {
   const { key } = event;
   if (key === 'ArrowDown' && results.value.length > 0) {
     event.preventDefault();
+    event.stopPropagation();
     emit('focusresults');
   } else if (key === 'Escape') {
     event.preventDefault();
+    event.stopPropagation();
     emit('close');
   }
 };
-
-onMounted(() => {
-  // Add keydown listener to the actual input element
-  if (searchInput.value && searchInput.value.$el) {
-    // $el is already the input element, no need for querySelector
-    searchInput.value.$el.addEventListener('keydown', handleKeydown);
-  }
-});
-
-onUnmounted(() => {
-  // Clean up event listener
-  if (searchInput.value && searchInput.value.$el) {
-    searchInput.value.$el.removeEventListener('keydown', handleKeydown);
-  }
-});
 
 // Expose methods for parent component
 defineExpose({
   focus: () => {
     if (searchInput.value) {
-      searchInput.value.focus();
+      searchInput.value.$el.focus();
     }
   }
 });
