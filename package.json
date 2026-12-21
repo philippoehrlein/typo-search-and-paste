@@ -21,8 +21,13 @@
   "devDependencies": {
     "@antfu/eslint-config": "^4.11.0",
     "autoprefixer": "^10.4.21",
-    "kirbyup": "^3.4.1",
+    "kirbyup": "^3.5.0",
     "kirbyuse": "^1.3.0",
     "prettier": "^3.5.3"
+  },
+  "overrides": {
+    "vite": "^6.4.6",
+    "semver@6": "^6.3.2",
+    "semver@7": "^7.8.6"
   }
 }
